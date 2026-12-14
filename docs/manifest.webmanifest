@@ -1,1 +1,20 @@
-{"name":"Take or Trap","short_name":"Take or Trap","start_url":"./index.html","display":"standalone","theme_color":"#f6f3e9","background_color":"#f6f3e9","icons":[{"src":"icon.png","sizes":"512x512","type":"image/png"}]}
+{
+  "name": "Take or Trap",
+  "short_name": "Take or Trap",
+  "id": "./index.html",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#f6f3e9",
+  "background_color": "#f6f3e9",
+  "icons": [
+    { "src": "small.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png" }
+  ],
+  "shortcuts": [
+    { "name": "Classic", "url": "./index.html#classic" },
+    { "name": "Daily", "url": "./index.html#daily" },
+    { "name": "Survival", "url": "./index.html#survival" },
+    { "name": "Blitz", "url": "./index.html#blitz" }
+  ]
+}
