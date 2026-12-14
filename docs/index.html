@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f6f3e9"><meta name="description" content="Ten bite-size chess decisions. Capture the piece or spot the trap, then watch the tactics unfold. Free offline play, daily challenges and blitz."><meta property="og:title" content="Take or Trap · Can you read the board?"><meta property="og:description" content="Ten quick chess decisions. Play free in your browser."><meta property="og:image" content="https://dixit18.github.io/take-or-trap/cover.png"><title>Take or Trap · Chess puzzles</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><div class="brand"><span id="logo"></span>Take <em>or</em> Trap</div>
+<nav><button id="mode"></button><button id="theme" aria-label="Toggle night theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 14A9 9 0 0 1 10 3a8 8 0 0 0 11 11Z"/></svg></button><button id="sound" aria-label="Toggle sound"></button><button id="help" aria-label="How to play"></button></nav></header>
+<main>
+<section class="stage"><div id="board" role="img"></div></section>
+<section id="side">
+<div class="top"><button id="pack"></button><span id="count"></span></div>
+<div id="track"></div>
+<div id="clock" hidden><i></i></div><div id="body" aria-live="polite"></div>
+<div id="stats"></div>
+</section></main>
+<footer><a href="https://dixit18.github.io/rally-arcade/" id="arcade">← Rally Arcade</a><button id="privacy">About & privacy</button></footer><dialog id="modal"><button id="close" aria-label="Close">×</button><div id="sheet"></div></dialog>
+<script src="pieces.js"></script><script src="puzzles.js"></script><script src="extra.js"></script><script src="pack.js"></script><script src="play.js"></script></body></html>

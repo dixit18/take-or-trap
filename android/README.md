@@ -1,0 +1,1 @@
+From this directory run ./build.ps1 using PowerShell 7 on Windows. JAVA_HOME must point to a JDK 17 install and ANDROID_HOME to an SDK containing platform android-35 and build-tools 35.0.0. This creates a test APK signed with a local development key. Never use that key for store release. Verify on Android hardware before distributing.

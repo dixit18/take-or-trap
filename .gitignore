@@ -1,0 +1,6 @@
+.dev/
+*.apk*
+*.jks
+*.keystore
+token.txt
+__pycache__/
