@@ -107,26 +107,29 @@ function shuffle(arr, seed) {
   }
   return arr;
 }
-function enter(mode, reset = false) {
+function enter(mode, reset = false, sharedDate = null) {
+  const date = sharedDate || today();
+  // A dated link must never replace the recipient's own Daily 10.
+  const slot = sharedDate && date !== today() ? "archive" : mode;
   pause();
   epoch++;
   data.mode = mode;
-  run = data.runs[mode];
+  run = data.runs[slot];
   if (
     reset ||
     !run ||
     (mode === "duel" && run.seed !== seed) ||
-    (mode === "daily" && run.date !== today()) ||
+    (mode === "daily" && run.date !== date) ||
     (mode === "review" && run.done && data.miss.length)
   ) {
     let ids = extra.concat(bonus).map((_, i) => 10 + i);
     if (mode === "classic") ids = core.map((_, i) => i);
     if (mode === "review") ids = shuffle([...data.miss]);
     if (mode === "daily") {
-      const key = Number(today().replaceAll("-", ""));
+      const key = Number(date.replaceAll("-", ""));
       ids = shuffle(
         [
-          ...shuffle(ids.slice(120), key).slice(0, 5),
+          ...shuffle(ids.slice(120, 168), key).slice(0, 5),
           ...shuffle(ids.slice(0, 120), key + 429).slice(0, 5),
         ],
         key + 731,
@@ -134,17 +137,20 @@ function enter(mode, reset = false) {
     }
     if (mode === "duel") ids = shuffle(ids.slice(0, 168), seed).slice(0, 10);
     if (mode === "blitz" || mode === "survival") ids = shuffle(ids);
-    run = data.runs[mode] = {
+    run = data.runs[slot] = {
       ids,
       at: 0,
       hits: [],
-      date: today(),
+      date,
       time: 45000,
       seed,
     };
   }
-  const hash =
-    mode === "duel" ? (run.ids.length === 1 ? "p-" : "duel-") + run.seed : mode;
+  const hash = sharedDate
+    ? "daily-" + date
+    : mode === "duel"
+      ? (run.ids.length === 1 ? "p-" : "duel-") + run.seed
+      : mode;
   if (location.hash !== "#" + hash)
     try {
       history.replaceState(null, "", "#" + hash);
@@ -257,7 +263,10 @@ function meter() {
   $("clock").hidden = !fast;
   if (fast)
     $("clock").firstChild.style.transform = "scaleX(" + run.time / 45000 + ")";
-  $("pack").innerHTML = modes[data.mode] + " " + icon("down");
+  $("pack").innerHTML =
+    (run === data.runs.archive ? "Daily · " + run.date : modes[data.mode]) +
+    " " +
+    icon("down");
   $("count").textContent = fast
     ? Math.ceil(run.time / 1000) + "s · " + score() + " pts"
     : survival
@@ -517,6 +526,7 @@ function finish() {
         ? "classic"
         : m,
       true,
+      m === "daily" && location.hash.startsWith("#daily-") ? run.date : null,
     );
   $("share").onclick = () =>
     share(
@@ -535,11 +545,13 @@ function finish() {
         total +
         " · " +
         (m === "survival" || m === "blitz" ? "Try a run" : "Play a round"),
-      m === "duel"
-        ? (run.ids.length === 1 ? "p-" : "duel-") + run.seed
-        : m === "review"
-          ? "classic"
-          : m,
+      m === "daily"
+        ? "daily-" + run.date
+        : m === "duel"
+          ? (run.ids.length === 1 ? "p-" : "duel-") + run.seed
+          : m === "review"
+            ? "classic"
+            : m,
     );
 }
 let installEvent;
@@ -696,6 +708,15 @@ document.addEventListener("keydown", (e) => {
     $("next")?.click();
 });
 function route() {
+  const date = /^#daily-(\d{4}-\d{2}-\d{2})$/.exec(location.hash)?.[1];
+  if (
+    date &&
+    Number.isFinite(Date.parse(date)) &&
+    new Date(date).toISOString().startsWith(date)
+  ) {
+    enter("daily", false, date);
+    return;
+  }
   const h = location.hash.slice(1).split("-")[0];
   seed = Number(location.hash.split("-")[1]) >>> 0;
   if (h === "p" && db[seed]) {
