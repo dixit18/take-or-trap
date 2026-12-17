@@ -107,10 +107,10 @@ function shuffle(arr, seed) {
   }
   return arr;
 }
-function enter(mode, reset = false, sharedDate = null) {
+function enter(mode, reset = false, sharedDate = null, single = false) {
   const date = sharedDate || today();
   // A dated link must never replace the recipient's own Daily 10.
-  const slot = sharedDate && date !== today() ? "archive" : mode;
+  const slot = single ? "position" : sharedDate && date !== today() ? "archive" : mode;
   pause();
   epoch++;
   data.mode = mode;
@@ -118,7 +118,7 @@ function enter(mode, reset = false, sharedDate = null) {
   if (
     reset ||
     !run ||
-    (mode === "duel" && run.seed !== seed) ||
+    (mode === "duel" && (run.seed !== seed || run.ids.length !== (single ? 1 : 10))) ||
     (mode === "daily" && run.date !== date) ||
     (mode === "review" && run.done && data.miss.length)
   ) {
@@ -135,7 +135,7 @@ function enter(mode, reset = false, sharedDate = null) {
         key + 731,
       );
     }
-    if (mode === "duel") ids = shuffle(ids.slice(0, 168), seed).slice(0, 10);
+    if (mode === "duel") ids = single ? [seed] : shuffle(ids.slice(0, 168), seed).slice(0, 10);
     if (mode === "blitz" || mode === "survival") ids = shuffle(ids);
     run = data.runs[slot] = {
       ids,
@@ -720,9 +720,8 @@ function route() {
   const h = location.hash.slice(1).split("-")[0];
   seed = Number(location.hash.split("-")[1]) >>> 0;
   if (h === "p" && db[seed]) {
-    pause();
-    data.runs.duel = { ids: [seed], at: 0, hits: [], date: today(), seed };
-    enter("duel");
+    // Opening one position should leave the player's challenge intact.
+    enter("duel", true, null, true);
   } else
     enter(
       ["classic", "daily", "survival", "blitz", "duel"].includes(h)

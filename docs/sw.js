@@ -1,4 +1,4 @@
-const cacheName = "take-v5";
+const cacheName = "take-v6";
 self.oninstall = (e) =>
   e.waitUntil(
     caches
